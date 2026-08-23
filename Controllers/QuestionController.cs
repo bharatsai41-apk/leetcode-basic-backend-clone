@@ -18,13 +18,13 @@ public class QuestionController : ControllerBase
     {
 
     }
-    [HttpPost("run/{q_id:int}/{u_id:guid}")]
-    public async Task<IActionResult> RunCodeAsync([FromRoute] int q_id,[FromRoute] Guid u_id,[FromBody] CodeDto input)
+    [HttpPost("run/{q_id:int}/{run_id:guid}")]
+    public async Task<IActionResult> RunCodeAsync([FromRoute] int q_id,[FromRoute] Guid run_id,[FromBody] CodeDto input)
     {
 
     }
-    [HttpPost("submit/{q_id:int}/{u_id:guid}")]
-    public async Task<IActionResult> SubmitCodeAsync([FromRoute] int q_id, [FromRoute] Guid u_id, [FromBody] CodeDto input)
+    [HttpPost("submit/{q_id:int}/{sub_id:guid}")]
+    public async Task<IActionResult> SubmitCodeAsync([FromRoute] int q_id, [FromRoute] Guid sub_id, [FromBody] CodeDto input)
     {
 
     }
