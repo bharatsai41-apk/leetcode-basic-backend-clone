@@ -1,0 +1,6 @@
+@leetcode_HostAddress = http://localhost:5220
+
+GET {{leetcode_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
