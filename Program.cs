@@ -4,11 +4,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
-string inlineConnectionString = "Server=localhost;Port=3306;Database=leetcode_db;User=root;Password=1234;";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+// 2. Register the DbContext securely
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
-        inlineConnectionString,
-        ServerVersion.AutoDetect(inlineConnectionString) 
+        connectionString,
+        ServerVersion.AutoDetect(connectionString)
     ));
 var app = builder.Build();
 
