@@ -37,7 +37,7 @@ public class AppDbContext : DbContext
         //-----------------3.Submission Table--------------//
         modelBuilder.Entity<Submissions>(entity =>
         {
-            entity.HasKey(e => e.sub_id);
+            entity.HasKey(e => e.sub_id).ValueGeneratedNever();
             entity.Property(e => e.sub_time).HasColumnType("datetime(6)");
             //index
             entity.HasIndex(e => e.q_id);
