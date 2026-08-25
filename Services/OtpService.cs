@@ -59,8 +59,8 @@ public class OtpService
         {
             try
             {
-                await client.ConnectAsync(_settings.Host, _settings.Port, SecureSocketOptions.StartTls);
-                await client.AuthenticateAsync(_settings.SenderEmail, _settings.AppPassword);
+                await client.ConnectAsync(Host, Port, SecureSocketOptions.StartTls);
+                await client.AuthenticateAsync(SenderEmail, AppPassword);
                 await client.SendAsync(message);
                 return true;
             }
