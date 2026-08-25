@@ -8,7 +8,7 @@ public class AuthController : ControllerBase
     [HttpPost("/login")]
     public async Task<IActionResult> LoginAsync([FromBody]LoginDto input)
     {
-
+       
     }
     [HttpPost("/signup")]
     public async Task<IActionResult> SignUpAsync([FromBody] SignUpDto input)
