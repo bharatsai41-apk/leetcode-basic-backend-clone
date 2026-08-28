@@ -21,7 +21,7 @@ public class AuthService
     public async Task<bool> LoginAsync(string email,string password)
     {
         //step 1:check if user mail exists
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email.ToLower());
+        var user = await _context.Users.FirstOrDefaultAsync(u => string.Equals(u.Email ,email.ToLower()));
         if (user == null)
         {
                 // Defensive Timing Attack Mitigation: Spend identical CPU cycles even if email doesn't exist
@@ -32,19 +32,19 @@ public class AuthService
         return BCrypt.Verify( password, user.Password);
     }
     //signup service
-    public async Task<string> SignUpAsync(string email,string password,string username)
+    public async Task<bool> SignUpAsync(string email,string password,string username)
     {
         var user=await _context.Users.FirstOrDefaultAsync(s => s.Email == email.ToLower());
         if (user!= null)
         {
-            return "email exists,please login";
+            return false;
         }
         string hashedSecurePassword = BCrypt.HashPassword(password);
         var newUser = new User
         {
-            Id = Guid.NewGuid(), 
+            Id = Guid.NewGuid(),
             UserName = username.Trim(),
-            Email = email.Trim().ToLowerInvariant(), 
+            Email = email.Trim().ToLowerInvariant(),
             Password = hashedSecurePassword,
             IsActive = true,
             submissions = new List<Submissions>(),
@@ -52,10 +52,10 @@ public class AuthService
         };
          _context.Users.Add(newUser);
         await _context.SaveChangesAsync();
-        return "signed up successfully";
+        return true;
     }
     //reset password service
-    public async Task<string> ResetPasswordRequestAsync(string email) { 
+    public async Task<string> ResetPasswordRequestAsync(string email) {
            //check if actually the user exist
            var user=await _context.Users.FirstOrDefaultAsync(u=>u.Email == email.ToLower());
             if (user == null) {
