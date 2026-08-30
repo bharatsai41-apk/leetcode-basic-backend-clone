@@ -84,4 +84,31 @@ public class QuestionService
         await _cache.SetStringAsync(cacheKey, serializedResponse, cacheOptions);
         return response;
     }
+    public async Task<QuestionResponse<T>> GetQuestionsByTagAsync<T>(List<string> Tags)
+    {
+
+    }
+    //run code method
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    // submit code method
 }
