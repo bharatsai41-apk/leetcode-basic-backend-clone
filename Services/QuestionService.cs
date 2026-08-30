@@ -3,9 +3,12 @@ namespace leetcode.Services;
 using System;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.EntityFrameworkCore;
-using AppContext;
+using leetcode.AppContext;
+using leetcode.Models;
 using leetcode.Responses;
 
 public class QuestionService
@@ -19,96 +22,55 @@ public class QuestionService
         _context = context;
     }
 
-    // Method now compiles cleanly without strict new() constraints
-    public async Task<QuestionResponse<T>> GetQuestionByIdAsync<T>(int id)
+    // 1. Get Question By ID (Plugs directly into your custom Response layout)
+    public async Task<QuestionResponse<ICollection<string>>> GetQuestionByIdAsync(int id)
     {
-        string cacheKey = $"Question_{id}";
+        var cacheKey = $"Question_{id}";
 
-        // 1. Check Distributed Cache
+        // Check Distributed Cache
         var cachedData = await _cache.GetStringAsync(cacheKey);
         if (cachedData != null)
         {
-            var cachedResponse = JsonSerializer.Deserialize<QuestionResponse<T>>(cachedData);
-            if (cachedResponse != null)
-            {
-                return cachedResponse;
-            }
+            var cachedResponse = JsonSerializer.Deserialize<QuestionResponse<ICollection<string>>>(cachedData);
+            if (cachedResponse != null) return cachedResponse;
         }
 
-        // 2. Query Database
+        // Query Database (EF Core handles the JSON parsing behind the scenes due to .ToJson())
         var question = await _context.questions.FirstOrDefaultAsync(x => x.QuestionId == id);
+
         if (question == null)
         {
-            return QuestionResponse<T>.FailedQuestionResponse(
+            // Uses your custom failure builder layout cleanly
+            return QuestionResponse<ICollection<string>>.FailedQuestionResponse(
                 status: false,
                 questionId: id,
                 message: $"Question with ID {id} not found."
             );
         }
 
-        // 3. Deserialize JSON string from DB into Generic Type T
-        T? mappedTags = null;
-        if (!string.IsNullOrWhiteSpace(question.Tags))
-        {
-            try
-            {
-                mappedTags = JsonSerializer.Deserialize<T>(question.Tags);
-            }
-            catch (JsonException)
-            {
-                return QuestionResponse<T>.FailedQuestionResponse(
-                    status: false,
-                    questionId: id,
-                    message: "Failed to deserialize question tags from database JSON format."
-                );
-            }
-        }
-
-        // 4. Generate Success Response (mappedTags can be null)
-        var response = QuestionResponse<T>.SuccessQuestionResponse(
+        // Uses your custom success builder layout. 'question.Tags' passes straight in!
+        var response = QuestionResponse<ICollection<string>>.SuccessQuestionResponse(
             status: true,
             questionId: question.QuestionId,
             description: question.Description ?? string.Empty,
             message: "Question successfully retrieved.",
-            tags: mappedTags
+            tags: question.Tags
         );
 
-        // 5. Cache the entire response object
-        var cacheOptions = new DistributedCacheEntryOptions
-        {
-            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10),
-            SlidingExpiration = TimeSpan.FromMinutes(2)
-        };
-
+        // Save back to Distributed Cache
+        var cacheOptions = new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10) };
         var serializedResponse = JsonSerializer.Serialize(response);
         await _cache.SetStringAsync(cacheKey, serializedResponse, cacheOptions);
+
         return response;
     }
-    public async Task<QuestionResponse<T>> GetQuestionsByTagAsync<T>(List<string> Tags)
-    {
 
+    // 2. Get Questions By Tag List (Clean LINQ execution)
+    public async Task<List<Question>> GetQuestionsByTagAsync(List<string> targetedTags)
+    {
+        // EF Core safely evaluates the .ToJson() column properties on the SQL side
+        return await _context.questions
+            .Where(q => q.Tags.All(t => targetedTags.Contains(t)))
+            .ToListAsync();
     }
-    //run code method
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    // submit code method
 }
