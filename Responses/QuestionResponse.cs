@@ -7,7 +7,7 @@ public class QuestionResponse<T>{
     public string? Description { get; set; }
     public string Message { get; set; }
     public T? Tags { get; set; }
-    static QuestionResponse<T> SuccessQuestionResponse(bool status,int questionId,string description,string message,T Tags){
+    public static QuestionResponse<T> SuccessQuestionResponse(bool status,int questionId,string description,string message,T Tags){
         return new QuestionResponse<T>
         {
             Status = status,
@@ -17,7 +17,7 @@ public class QuestionResponse<T>{
             Tags=tags
         };
     }
-    static QuestionResponse<T> FailedQuestionResponse(bool status,int questionId,string message){
+    public static QuestionResponse<T> FailedQuestionResponse(bool status,int questionId,string message){
         return new QuestionResponse<T>
         {
             Status = status,
