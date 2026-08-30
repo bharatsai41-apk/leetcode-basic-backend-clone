@@ -10,19 +10,19 @@ public class QuestionService
 {
     private readonly IDistributedCache _cache;
     private readonly AppDbContext _context;
-    public QuestionService(IDistributedCache cache,AppDbContext context)
+    public QuestionService(IDistributedCache cache, AppDbContext context)
     {
         _cache = cache;
-        _context= context;
+        _context = context;
     }
     public async Task<QuestionDto> GetQuestionByIdAsync(int id)
     {
-        var isPresent=await _cache.GetStringAsync(id);
+        var isPresent = await _cache.GetStringAsync(id);
         if (isPresent != null)
         {
-            //return 
+            //return
         }
-        var Question=await _context.questions.FirstOrDefaultAsync(x=>x.QuestionId==id);
+        var Question = await _context.questions.FirstOrDefaultAsync(x => x.QuestionId == id);
         if (Question == null)
         {
             //return message with a dto unprojected
@@ -30,4 +30,5 @@ public class QuestionService
         //add to cache and return the question
         var key = $"Question_{id}";
 
+    }
 }
