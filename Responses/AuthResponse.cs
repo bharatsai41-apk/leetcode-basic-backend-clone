@@ -1,5 +1,3 @@
-using System.Security;
-
 namespace leetcode.Responses;
 public class AuthResponse<T>{
     public bool Status { get; set; } = true;

@@ -38,6 +38,5 @@ public class AuthController : ControllerBase
     [HttpPost("/reset")]
     public async Task<IActionResult> ResetPasswordAsync([FromBody] ResetDto input)
     {
-        
     }
 }

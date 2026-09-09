@@ -2,6 +2,6 @@ namespace leetcode.Dtos;
 
 public record SignUpDto(
     string Username,
-   string Email,
+    string Email,
     string Password
-    );
+);
